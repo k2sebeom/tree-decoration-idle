@@ -23,6 +23,7 @@ export interface Tree {
 export interface Settings {
   snow: boolean;
   twinkle: boolean;
+  sway: boolean;
   sound: boolean;
   alwaysOnTop: boolean;
   launchAtStartup: boolean;

@@ -13,10 +13,24 @@ const LIGHTS: [number, number][] = [
 ];
 const LIGHT_COLORS = ['#FFD27A', '#FF6B5E', '#8FD3FF', '#FFF4E0', '#B6F28A'];
 
+// Stable pseudo-random sway timing per ornament, so ornaments drift out of sync
+// without re-randomizing on every render.
+function swayTiming(id: string) {
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
+  const r1 = ((h >>> 0) % 1000) / 1000;
+  const r2 = ((h >>> 10) % 1000) / 1000;
+  return {
+    animationDuration: `${(5 + r1 * 4).toFixed(2)}s`,
+    animationDelay: `-${(r2 * 9).toFixed(2)}s`,
+  };
+}
+
 interface Props {
   tree: Tree;
   scale?: number;
   twinkle?: boolean;
+  sway?: boolean;
   /** id of an ornament being dragged (rendered faded) */
   draggingId?: string | null;
   onOrnamentPointerDown?: (o: PlacedOrnament, e: ReactPointerEvent) => void;
@@ -24,7 +38,7 @@ interface Props {
 }
 
 const TreeStage = forwardRef<HTMLDivElement, Props>(function TreeStage(
-  { tree, scale = 1, twinkle = false, draggingId, onOrnamentPointerDown, className },
+  { tree, scale = 1, twinkle = false, sway = false, draggingId, onOrnamentPointerDown, className },
   ref,
 ) {
   const type = treeType(tree.kind);
@@ -57,11 +71,14 @@ const TreeStage = forwardRef<HTMLDivElement, Props>(function TreeStage(
         return (
           <img
             key={o.id}
-            className={`pixel ornament ${onOrnamentPointerDown ? 'grab' : ''}`}
+            className={`pixel ornament ${onOrnamentPointerDown ? 'grab' : ''} ${
+              sway && draggingId !== o.id ? 'sway' : ''
+            }`}
             src={t.src}
             alt={t.label}
             draggable={false}
             style={{
+              ...swayTiming(o.id),
               width: w,
               left: `calc(${o.x * 100}% - ${w / 2}px)`,
               top: `calc(${o.y * 100}% - ${w / 2}px)`,

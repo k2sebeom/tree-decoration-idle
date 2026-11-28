@@ -34,6 +34,7 @@ export default function SettingsView({ settings, onChange, onResetTree, onBack }
         <h2>효과</h2>
         <Toggle label="눈 내리기" value={settings.snow} onChange={set('snow')} />
         <Toggle label="반짝이는 전구" value={settings.twinkle} onChange={set('twinkle')} />
+        <Toggle label="흔들리는 오너먼트" value={settings.sway} onChange={set('sway')} />
         <Toggle label="징글벨 효과음" value={settings.sound} onChange={set('sound')} />
 
         <h2>창</h2>

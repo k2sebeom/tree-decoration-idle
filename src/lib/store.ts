@@ -4,6 +4,7 @@ import type { AppData, PlacedOrnament, Settings, Tree, TreeKind, Backdrop } from
 export const DEFAULT_SETTINGS: Settings = {
   snow: true,
   twinkle: true,
+  sway: true,
   sound: false,
   alwaysOnTop: false,
   launchAtStartup: false,

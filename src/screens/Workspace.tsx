@@ -188,6 +188,7 @@ export default function Workspace(props: Props) {
             tree={tree}
             scale={s}
             twinkle={settings.twinkle}
+            sway={settings.sway}
             draggingId={drag?.fromId}
             onOrnamentPointerDown={open ? (o, e) => startDrag(o.kind, o.id, e) : undefined}
           />
