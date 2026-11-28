@@ -2,9 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import DdayBadge from '../components/DdayBadge';
 import Snow from '../components/Snow';
 import TreeStage from '../components/TreeStage';
+import { STAGE_H } from '../components/TreeStage';
 import { backdropColor, CATEGORIES, ORNAMENTS, ornamentType, type Category } from '../lib/catalog';
 import { DRAWER_H, TOP_H, TOP_W } from '../lib/layout';
 import { playJingle } from '../lib/sound';
+import { visibleHitAt } from '../lib/hitTest';
 import { uid } from '../lib/store';
 import type { PlacedOrnament, Settings, Tree } from '../lib/types';
 
@@ -53,7 +55,7 @@ export default function Workspace(props: Props) {
   const trashRef = useRef<HTMLDivElement>(null);
   const ghostRef = useRef<HTMLImageElement>(null);
 
-  // ---------- idle: click-through everywhere except [data-hit] ----------
+  // ---------- idle: click-through everywhere except visible parts of [data-hit] ----------
 
   useEffect(() => {
     if (editing) return;
@@ -64,7 +66,11 @@ export default function Workspace(props: Props) {
       window.treeApi?.setHit(hit);
       setHovered(hit);
     };
-    const onMove = (e: MouseEvent) => setOver(!!document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-hit]'));
+    const onMove = (e: MouseEvent) => {
+      // while a press is held (window drag), keep the window grabbable
+      if (e.buttons & 1) return;
+      setOver(visibleHitAt(e.clientX, e.clientY));
+    };
     const onLeave = () => setOver(false);
     window.addEventListener('mousemove', onMove);
     document.addEventListener('mouseleave', onLeave);
@@ -176,13 +182,14 @@ export default function Workspace(props: Props) {
     <div className={`ws ${open ? 'open' : ''}`}>
       <div
         className="top"
-        style={{ width: TOP_W * s, height: TOP_H * s, ['--backdrop' as string]: backdropColor(tree.backdrop) }}
+        style={{ width: TOP_W, height: TOP_H, ['--backdrop' as string]: backdropColor(tree.backdrop) }}
       >
-        {settings.snow && <Snow density={Math.round(36 * s)} />}
+        {settings.snow && <Snow density={36} />}
 
-        <DdayBadge data-hit className="badge-drag" title="끌어서 옮기기" style={{ transform: `scale(${Math.max(0.8, s)})` }} />
+        <DdayBadge data-hit className="badge-drag" title="끌어서 옮기기"  />
 
-        <div data-hit className="top-tree" onDoubleClick={editing ? undefined : props.onOpen}>
+        <div data-hit className="top-tree" title={editing ? undefined : '끌어서 옮기기 · 더블클릭으로 꾸미기'} style={{ marginTop: 6 + Math.round((1 - s) * STAGE_H) }} // smaller trees keep standing on the same spot
+          onDoubleClick={editing ? undefined : props.onOpen}>
           <TreeStage
             ref={stageRef}
             tree={tree}

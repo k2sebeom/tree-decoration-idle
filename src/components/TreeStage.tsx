@@ -42,11 +42,14 @@ const TreeStage = forwardRef<HTMLDivElement, Props>(function TreeStage(
   ref,
 ) {
   const type = treeType(tree.kind);
+  // Whole-pixel sizes/offsets: pixelated sprites at fractional coordinates drop or double rows (clipped edges).
+  const stageW = Math.round(STAGE_W * scale);
+  const stageH = Math.round(STAGE_H * scale);
   return (
     <div
       ref={ref}
       className={`tree-stage ${className ?? ''}`}
-      style={{ width: STAGE_W * scale, height: STAGE_H * scale }}
+      style={{ width: stageW, height: stageH }}
     >
       <img className="pixel tree-img" src={type.src} alt={type.label} draggable={false} />
       {twinkle &&
@@ -67,7 +70,7 @@ const TreeStage = forwardRef<HTMLDivElement, Props>(function TreeStage(
       {tree.ornaments.map((o) => {
         const t = ornamentType(o.kind);
         if (!t) return null;
-        const w = t.width * scale;
+        const w = Math.round(t.width * scale);
         return (
           <img
             key={o.id}
@@ -80,8 +83,8 @@ const TreeStage = forwardRef<HTMLDivElement, Props>(function TreeStage(
             style={{
               ...swayTiming(o.id),
               width: w,
-              left: `calc(${o.x * 100}% - ${w / 2}px)`,
-              top: `calc(${o.y * 100}% - ${w / 2}px)`,
+              left: Math.round(o.x * stageW - w / 2),
+              top: Math.round(o.y * stageH - w / 2),
               opacity: draggingId === o.id ? 0.25 : 1,
             }}
             onPointerDown={onOrnamentPointerDown ? (e) => onOrnamentPointerDown(o, e) : undefined}

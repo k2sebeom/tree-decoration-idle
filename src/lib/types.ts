@@ -27,7 +27,7 @@ export interface Settings {
   sound: boolean;
   alwaysOnTop: boolean;
   launchAtStartup: boolean;
-  /** idle tree size multiplier, 0.6..1.5 */
+  /** tree size inside the fixed-size window, 0.6..1 */
   treeScale: number;
 }
 
@@ -47,6 +47,8 @@ export interface TreeApi {
   saveData(data: AppData): Promise<void>;
   setMode(mode: WindowMode): void;
   setHit(overInteractive: boolean): void;
+  /** start following the cursor (grab offset inside the window), or stop with null */
+  dragWindow(grab: { x: number; y: number } | null): void;
   applySettings(settings: Settings): void;
   onModeChanged(cb: (mode: WindowMode) => void): () => void;
   onNavigate(cb: (screen: Screen) => void): () => void;

@@ -11,6 +11,11 @@ export const DEFAULT_SETTINGS: Settings = {
   treeScale: 1,
 };
 
+/** Older saves allowed up to 150%; the window no longer grows, so cap at 100%. */
+function clampSettings(s: Settings): Settings {
+  return { ...s, treeScale: Math.min(1, Math.max(0.6, Number(s.treeScale) || 1)) };
+}
+
 const BROWSER_KEY = 'tree-deco-data';
 const LEGACY_KEY = 'save';
 
@@ -62,7 +67,7 @@ function normalize(raw: unknown): AppData {
   }
   const trees = d.trees;
   const activeTreeId = trees.some((t) => t.id === d.activeTreeId) ? d.activeTreeId! : trees[0]?.id ?? null;
-  return { version: 2, trees, activeTreeId, settings: { ...DEFAULT_SETTINGS, ...d.settings } };
+  return { version: 2, trees, activeTreeId, settings: clampSettings({ ...DEFAULT_SETTINGS, ...d.settings }) };
 }
 
 async function load(): Promise<AppData> {

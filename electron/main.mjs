@@ -27,7 +27,6 @@ let win = null;
 let tray = null;
 let mode = 'idle';
 let collapseTimer = null;
-let scale = 1;
 
 // A second launch just focuses the running one. Exit immediately (before any
 // window/cache is created) so the two processes never fight over the profile dir.
@@ -42,11 +41,9 @@ function isOnScreen(pos) {
   );
 }
 
+/** Window size is fixed per mode; the tree-size setting only scales the tree inside it. */
 function sizeFor(m) {
-  const width = Math.round(TOP_W * scale);
-  const height = Math.round(TOP_H * scale);
-  if (m === 'idle') return { width, height };
-  return { width: Math.max(width, TOP_W), height: height + DRAWER_H };
+  return m === 'idle' ? { width: TOP_W, height: TOP_H } : { width: TOP_W, height: TOP_H + DRAWER_H };
 }
 
 /**
@@ -55,6 +52,7 @@ function sizeFor(m) {
  */
 function setMode(next) {
   if (!win) return;
+  stopDrag();
   mode = next;
   const [x, y] = win.getPosition();
   const { width, height } = sizeFor(next);
@@ -153,18 +151,34 @@ ipcMain.on('window:mode', (_e, next) => {
   else setMode('idle');
 });
 ipcMain.on('window:hit', (_e, overInteractive) => {
-  if (!win || mode !== 'idle') return;
+  if (!win || mode !== 'idle' || dragTimer) return;
   win.setIgnoreMouseEvents(!overInteractive, { forward: true });
 });
+// Window dragging: follow the OS cursor from the main process so the window keeps
+// up with fast moves and never drops the drag to click-through.
+let dragTimer = null;
+function stopDrag() {
+  if (dragTimer) clearInterval(dragTimer);
+  dragTimer = null;
+}
+ipcMain.on('window:drag', (_e, grab) => {
+  stopDrag();
+  if (!win || !grab) return;
+  win.setIgnoreMouseEvents(false);
+  const { width, height } = win.getBounds(); // pin size: setPosition can drift it on mixed-DPI setups
+  const ox = Math.round(grab.x);
+  const oy = Math.round(grab.y);
+  dragTimer = setInterval(() => {
+    if (!win) return stopDrag();
+    const p = screen.getCursorScreenPoint();
+    win.setBounds({ x: p.x - ox, y: p.y - oy, width, height });
+  }, 1000 / 60);
+});
+
 ipcMain.on('window:apply-settings', (_e, s) => {
   if (!win) return;
   win.setAlwaysOnTop(Boolean(s.alwaysOnTop), 'floating');
   if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: Boolean(s.launchAtStartup) });
-  const next = Math.min(1.5, Math.max(0.6, Number(s.treeScale) || 1));
-  if (next !== scale) {
-    scale = next;
-    setMode(mode);
-  }
 });
 
 app.on('second-instance', () => showEditor());

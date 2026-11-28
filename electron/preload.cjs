@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('treeApi', {
   saveData: (data) => ipcRenderer.invoke('data:save', data),
   setMode: (mode) => ipcRenderer.send('window:mode', mode),
   setHit: (over) => ipcRenderer.send('window:hit', over),
+  dragWindow: (grab) => ipcRenderer.send('window:drag', grab),
   applySettings: (settings) => ipcRenderer.send('window:apply-settings', settings),
   onModeChanged: (cb) => subscribe('mode-changed', cb),
   onNavigate: (cb) => subscribe('navigate', cb),

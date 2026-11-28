@@ -6,6 +6,7 @@ import Gallery from './screens/Gallery';
 import NewTree from './screens/NewTree';
 import SettingsView from './screens/SettingsView';
 import Workspace from './screens/Workspace';
+import { useWindowDrag } from './lib/windowDrag';
 
 export default function App() {
   const { data, update } = useAppData();
@@ -17,6 +18,7 @@ export default function App() {
   /** tree open in the editor; the desktop always shows data.activeTreeId */
   const [editingId, setEditingId] = useState<string | null>(null);
   const closing = useRef<number | undefined>(undefined);
+  useWindowDrag();
 
   const enterEdit = useCallback(() => {
     window.clearTimeout(closing.current);

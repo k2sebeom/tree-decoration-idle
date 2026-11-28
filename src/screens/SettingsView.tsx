@@ -49,7 +49,7 @@ export default function SettingsView({ settings, onChange, onResetTree, onBack }
           className="slider"
           type="range"
           min={0.6}
-          max={1.5}
+          max={1}
           step={0.05}
           value={settings.treeScale}
           onChange={(e) => set('treeScale')(Number(e.target.value))}
