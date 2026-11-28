@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>바탕화면 트리 꾸미기</title>
+<meta name="description" content="바탕화면 위에 떠 있는 픽셀 크리스마스 트리를 꾸미는 Windows 앱" />
+<link rel="icon" href="pixel/star-topper.png" />
+<style>
+  @font-face { font-family: 'Galmuri11'; src: url('fonts/Galmuri11.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Galmuri11'; src: url('fonts/Galmuri11-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+
+  :root {
+    --cream: #FFF4E0; --red: #9E2B25; --red-dark: #6E1C18; --green: #2F5D3A;
+    --gold: #E8B04B; --wood: #6B3E26; --night: #1B2438; --night-2: #2A3654; --ink: #3A2418;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--cream); color: var(--ink); font-family: 'Galmuri11', system-ui, sans-serif; line-height: 1.7; }
+  img { image-rendering: pixelated; }
+  a { color: inherit; }
+
+  .hero { position: relative; overflow: hidden; background: linear-gradient(var(--night), var(--night-2)); color: var(--cream); text-align: center; padding: 64px 16px 0; }
+  .snow { position: absolute; inset: 0; pointer-events: none; }
+  .flake { position: absolute; top: -10px; width: 4px; height: 4px; background: #fff; opacity: .85; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(110vh); } }
+
+  h1 { font-size: clamp(28px, 6vw, 44px); font-weight: 700; margin: 0 0 8px; letter-spacing: -0.5px; }
+  .lead { margin: 0 auto 28px; max-width: 32em; opacity: .9; }
+  .dday { display: inline-block; background: var(--red); border: 3px solid var(--gold); padding: 2px 12px; margin-bottom: 20px; font-weight: 700; }
+
+  .btn { display: inline-flex; align-items: center; gap: 10px; background: var(--gold); color: var(--ink); text-decoration: none; font-weight: 700; font-size: 18px; padding: 14px 26px; border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); transition: transform .08s, box-shadow .08s; }
+  .btn:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
+  .btn img { width: 32px; height: 32px; }
+  .meta { font-size: 13px; opacity: .75; margin-top: 12px; }
+
+  .stage { position: relative; height: 300px; margin-top: 32px; }
+  .stage .tree { position: absolute; left: 50%; bottom: 24px; width: 256px; transform: translateX(-50%); }
+  .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 28px; background: #fff; box-shadow: 0 -4px 0 #DCE6F0; }
+  .pet { position: absolute; bottom: 20px; width: 56px; height: 56px; background-size: 336px 56px; transform: scale(1.5); transform-origin: bottom; animation: frames .75s steps(6) infinite, walk 22s linear infinite; }
+  .pet.dog { animation-duration: .66s, 28s; animation-delay: 0s, -11s; }
+  @keyframes frames { to { background-position: -336px 0; } }
+  @keyframes walk { from { left: -90px; } to { left: calc(100% + 90px); } }
+
+  main { max-width: 960px; margin: 0 auto; padding: 56px 16px; }
+  h2 { font-size: 24px; color: var(--red); margin: 0 0 20px; }
+  section + section { margin-top: 56px; }
+
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: #fff; border: 3px solid var(--wood); box-shadow: 4px 4px 0 var(--wood); padding: 16px; }
+  .card img { width: 48px; height: 48px; display: block; margin-bottom: 4px; }
+  .card h3 { margin: 0 0 4px; font-size: 17px; color: var(--green); }
+  .card p { margin: 0; font-size: 14px; }
+
+  .trees { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; text-align: center; }
+  .trees figure { margin: 0; }
+  .trees img { width: 128px; height: 128px; }
+  .trees figcaption { font-size: 14px; color: var(--green); font-weight: 700; }
+
+  .ornaments { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .ornaments img { width: 48px; height: 48px; }
+
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 0; }
+  .steps li { counter-increment: s; padding-left: 40px; position: relative; margin-bottom: 10px; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 2px; width: 26px; height: 26px; background: var(--green); color: var(--cream); text-align: center; line-height: 26px; font-weight: 700; }
+
+  .cta { text-align: center; background: var(--green); color: var(--cream); padding: 40px 16px; border: 3px solid var(--ink); }
+  .cta h2 { color: var(--gold); }
+
+  footer { text-align: center; font-size: 13px; padding: 24px 16px 40px; opacity: .7; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="snow" id="snow"></div>
+  <div class="dday" id="dday">D-?</div>
+  <h1>바탕화면 트리 꾸미기</h1>
+  <p class="lead">바탕화면 위에 작은 픽셀 크리스마스 트리를 띄우고, 장식을 끌어다 달아 보세요. 일하는 동안 트리가 곁을 지켜 줍니다.</p>
+  <a class="btn js-download" href="https://github.com/k2sebeom/tree-decoration-idle/releases/latest">
+    <img src="pixel/gift-red.png" alt="" /> <span class="js-label">Windows용 다운로드</span>
+  </a>
+  <div class="meta js-meta">Windows 10 / 11 · 무료</div>
+
+  <div class="stage">
+    <img class="tree" src="pixel/tree-classic.png" alt="장식된 크리스마스 트리" />
+    <div class="pet" style="background-image:url(pixel/cat/walk.png)"></div>
+    <div class="pet dog" style="background-image:url(pixel/dog/walk.png)"></div>
+    <div class="ground"></div>
+  </div>
+</header>
+
+<main>
+  <section>
+    <h2>이런 걸 할 수 있어요</h2>
+    <div class="features">
+      <div class="card"><img src="pixel/snowflake.png" alt="" /><h3>투명 창</h3><p>트리와 눈만 바탕화면에 보이고, 나머지는 클릭이 그대로 통과해요. 작업을 방해하지 않아요.</p></div>
+      <div class="card"><img src="pixel/bauble-red.png" alt="" /><h3>끌어다 꾸미기</h3><p>장식을 끌어다 달고, 옮기고, 휴지통에 놓아 지워요. 실수하면 Ctrl+Z.</p></div>
+      <div class="card"><img src="pixel/santa.png" alt="" /><h3>D-day 배지</h3><p>크리스마스까지 남은 날을 세어 주고, 12월 25일엔 "메리 크리스마스!"</p></div>
+      <div class="card"><img src="pixel/gift-stack.png" alt="" /><h3>트리 저장소</h3><p>여러 트리를 보관하고, 바탕화면에는 마음에 드는 하나만 띄워요.</p></div>
+      <div class="card"><img src="pixel/penguin.png" alt="" /><h3>산책하는 친구들</h3><p>고양이와 강아지가 가끔 트리 앞을 지나가며 쉬거나 잠들어요.</p></div>
+      <div class="card"><img src="pixel/candle.png" alt="" /><h3>내 맘대로 설정</h3><p>눈, 전구, 효과음, 항상 위, 자동 실행, 트리 크기까지.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>나무 고르기</h2>
+    <div class="trees">
+      <figure><img src="pixel/tree-classic.png" alt="" /><figcaption>전나무</figcaption></figure>
+      <figure><img src="pixel/tree-snowy.png" alt="" /><figcaption>눈꽃 소나무</figcaption></figure>
+      <figure><img src="pixel/tree-chubby.png" alt="" /><figcaption>통통 트리</figcaption></figure>
+      <figure><img src="pixel/tree-white.png" alt="" /><figcaption>화이트 트리</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>장식도 잔뜩</h2>
+    <div class="ornaments">
+      <img src="pixel/star-topper.png" alt="별" /><img src="pixel/bauble-gold.png" alt="방울" />
+      <img src="pixel/bauble-stripe.png" alt="방울" /><img src="pixel/bell-gold.png" alt="종" />
+      <img src="pixel/cane.png" alt="지팡이 사탕" /><img src="pixel/stocking.png" alt="양말" />
+      <img src="pixel/wreath.png" alt="리스" /><img src="pixel/holly.png" alt="호랑가시" />
+      <img src="pixel/gingerbread.png" alt="진저브레드" /><img src="pixel/hot-cocoa.png" alt="코코아" />
+      <img src="pixel/snow-globe.png" alt="스노볼" /><img src="pixel/snowman.png" alt="눈사람" />
+      <img src="pixel/reindeer.png" alt="순록" /><img src="pixel/polar-bear.png" alt="북극곰" />
+      <img src="pixel/teddy-bear.png" alt="곰인형" /><img src="pixel/angel.png" alt="천사" />
+    </div>
+  </section>
+
+  <section>
+    <h2>설치 방법</h2>
+    <ol class="steps">
+      <li>위의 다운로드 버튼으로 설치 파일(.exe)을 받아요.</li>
+      <li>실행하면 설치가 시작돼요. 코드서명이 안 된 앱이라 "Windows의 PC 보호" 창이 뜨면 <b>추가 정보 → 실행</b>을 눌러 주세요.</li>
+      <li>트레이 아이콘에서 트리를 열고 꾸미기 시작!</li>
+    </ol>
+  </section>
+
+  <section class="cta">
+    <h2>올해 트리, 바탕화면에 세워 볼까요?</h2>
+    <a class="btn js-download" href="https://github.com/k2sebeom/tree-decoration-idle/releases/latest">
+      <img src="pixel/gift-gold.png" alt="" /> <span class="js-label">Windows용 다운로드</span>
+    </a>
+  </section>
+</main>
+
+<footer>
+  <a href="https://github.com/k2sebeom/tree-decoration-idle">GitHub</a> ·
+  <a href="https://github.com/k2sebeom/tree-decoration-idle/releases">모든 버전</a> ·
+  폰트: <a href="https://github.com/quiple/galmuri">Galmuri</a>
+</footer>
+
+<script>
+  // 눈
+  const snow = document.getElementById('snow');
+  for (let i = 0; i < 40; i++) {
+    const f = document.createElement('div');
+    f.className = 'flake';
+    f.style.left = Math.random() * 100 + '%';
+    f.style.animationDuration = 6 + Math.random() * 8 + 's';
+    f.style.animationDelay = -Math.random() * 14 + 's';
+    if (Math.random() < .4) f.style.width = f.style.height = '2px';
+    snow.appendChild(f);
+  }
+
+  // D-day
+  const now = new Date();
+  let xmas = new Date(now.getFullYear(), 11, 25);
+  if (now > new Date(now.getFullYear(), 11, 25, 23, 59, 59)) xmas = new Date(now.getFullYear() + 1, 11, 25);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.round((xmas - today) / 86400000);
+  document.getElementById('dday').textContent = days === 0 ? '메리 크리스마스!' : `크리스마스까지 D-${days}`;
+
+  // 최신 릴리스의 설치 파일로 다운로드 링크 연결 (실패하면 릴리스 페이지로)
+  fetch('https://api.github.com/repos/k2sebeom/tree-decoration-idle/releases/latest')
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(rel => {
+      const exe = rel.assets.find(a => a.name.endsWith('.exe'));
+      if (!exe) return;
+      const mb = (exe.size / 1048576).toFixed(0);
+      document.querySelectorAll('.js-download').forEach(a => a.href = exe.browser_download_url);
+      document.querySelectorAll('.js-label').forEach(s => s.textContent = `Windows용 다운로드 (${rel.tag_name})`);
+      document.querySelector('.js-meta').textContent = `Windows 10 / 11 · 무료 · ${mb}MB`;
+    })
+    .catch(() => {});
+</script>
+</body>
+</html>
