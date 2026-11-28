@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import DdayBadge from '../components/DdayBadge';
+import Pet from '../components/Pet';
 import Snow from '../components/Snow';
 import TreeStage from '../components/TreeStage';
 import { STAGE_H } from '../components/TreeStage';
 import { backdropColor, CATEGORIES, ORNAMENTS, ornamentType, type Category } from '../lib/catalog';
+import { CAT, DOG } from '../lib/pets';
 import { DRAWER_H, TOP_H, TOP_W } from '../lib/layout';
 import { playJingle } from '../lib/sound';
 import { visibleHitAt } from '../lib/hitTest';
@@ -185,6 +187,10 @@ export default function Workspace(props: Props) {
         style={{ width: TOP_W, height: TOP_H, ['--backdrop' as string]: backdropColor(tree.backdrop) }}
       >
         {settings.snow && <Snow density={36} />}
+
+        {/* y of the pot base inside .top; the tree stays put at every scale */}
+        {settings.cat && <Pet def={CAT} groundY={372} />}
+        {settings.dog && <Pet def={DOG} groundY={372} />}
 
         <DdayBadge data-hit className="badge-drag" title="끌어서 옮기기"  />
 

@@ -24,6 +24,10 @@ export interface Settings {
   snow: boolean;
   twinkle: boolean;
   sway: boolean;
+  /** a santa-hat cat wanders by now and then */
+  cat: boolean;
+  /** a reindeer-antler puppy wanders by now and then */
+  dog: boolean;
   sound: boolean;
   alwaysOnTop: boolean;
   launchAtStartup: boolean;

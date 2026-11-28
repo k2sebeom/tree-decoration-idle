@@ -5,6 +5,8 @@ export const DEFAULT_SETTINGS: Settings = {
   snow: true,
   twinkle: true,
   sway: true,
+  cat: true,
+  dog: true,
   sound: false,
   alwaysOnTop: false,
   launchAtStartup: false,
