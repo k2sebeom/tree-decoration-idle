@@ -18,10 +18,10 @@ directories:
 mac:
   target:
     - dir
-  icon: assets/icon.icns
+  icon: assets/icon.png
 
 win:
   target:
     - portable
     - nsis
-  icon: assets/icon.ico
+  icon: assets/icon.png
