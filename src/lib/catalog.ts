@@ -1,7 +1,6 @@
 import type { Backdrop, TreeKind } from './types';
 
 const pixel = import.meta.glob<string>('../assets/pixel/*.png', { eager: true, import: 'default' });
-const props = import.meta.glob<string>('../assets/props/*.png', { eager: true, import: 'default' });
 
 function byName(files: Record<string, string>): Record<string, string> {
   return Object.fromEntries(
@@ -10,7 +9,6 @@ function byName(files: Record<string, string>): Record<string, string> {
 }
 
 const pixelUrls = byName(pixel);
-const propUrls = byName(props);
 
 // ---------- trees ----------
 
@@ -56,45 +54,60 @@ export interface OrnamentType {
   width: number;
 }
 
-const NEW_ORNAMENTS: Omit<OrnamentType, 'src'>[] = [
-  { kind: 'bauble', label: '빨간 볼', category: '종', width: 36 },
-  { kind: 'bell', label: '금빛 종', category: '종', width: 40 },
-  { kind: 'star', label: '미니 트리', category: '별', width: 40 },
-  { kind: 'gift', label: '선물상자', category: '선물', width: 40 },
-  { kind: 'stocking', label: '양말', category: '소품', width: 36 },
-  { kind: 'snowman', label: '눈사람', category: '친구들', width: 44 },
-  { kind: 'cane', label: '지팡이 사탕', category: '간식', width: 36 },
-  { kind: 'gingerbread', label: '진저브레드', category: '간식', width: 38 },
+/** sprites are 48px; draw at exactly 1x so no pixel rows get dropped */
+const W = 48;
+const ORNAMENT_LIST: Omit<OrnamentType, 'src'>[] = [
+  { kind: 'bauble-red', label: '빨간 볼', category: '종', width: W },
+  { kind: 'bauble-gold', label: '금빛 볼', category: '종', width: W },
+  { kind: 'bauble-silver', label: '은빛 볼', category: '종', width: W },
+  { kind: 'bauble-purple', label: '보랏빛 볼', category: '종', width: W },
+  { kind: 'bauble-snow', label: '눈꽃 볼', category: '종', width: W },
+  { kind: 'bauble-stripe', label: '줄무늬 볼', category: '종', width: W },
+  { kind: 'bell-gold', label: '금빛 방울', category: '종', width: W },
+  { kind: 'bell-silver', label: '은빛 종', category: '종', width: W },
+  { kind: 'bell-red', label: '빨간 종', category: '종', width: W },
+  { kind: 'gift-red', label: '빨간 선물', category: '선물', width: W },
+  { kind: 'gift-green', label: '초록 선물', category: '선물', width: W },
+  { kind: 'gift-blue', label: '파란 선물', category: '선물', width: W },
+  { kind: 'gift-gold', label: '금빛 선물', category: '선물', width: W },
+  { kind: 'star-topper', label: '트리 별', category: '별', width: W },
+  { kind: 'star-small', label: '작은 별', category: '별', width: W },
+  { kind: 'moon', label: '초승달', category: '별', width: W },
+  { kind: 'snowflake', label: '눈송이', category: '별', width: W },
+  { kind: 'snowman', label: '눈사람', category: '친구들', width: W },
+  { kind: 'reindeer', label: '루돌프', category: '친구들', width: W },
+  { kind: 'santa', label: '산타', category: '친구들', width: W },
+  { kind: 'penguin', label: '펭귄', category: '친구들', width: W },
+  { kind: 'duck', label: '산타 오리', category: '친구들', width: W },
+  { kind: 'soldier', label: '호두까기 병정', category: '친구들', width: W },
+  { kind: 'cane', label: '지팡이 사탕', category: '간식', width: W },
+  { kind: 'gingerbread', label: '진저브레드', category: '간식', width: W },
+  { kind: 'cookie-heart', label: '하트 쿠키', category: '간식', width: W },
+  { kind: 'peppermint', label: '박하 사탕', category: '간식', width: W },
+  { kind: 'candy', label: '포장 사탕', category: '간식', width: W },
+  { kind: 'stocking', label: '양말', category: '소품', width: W },
+  { kind: 'holly', label: '호랑가시', category: '소품', width: W },
+  { kind: 'candle', label: '촛불', category: '소품', width: W },
+  { kind: 'pinecone', label: '솔방울', category: '소품', width: W },
 ];
 
-// Legacy hand-drawn props from v1, kept so old decorations still have something to show.
-const LEGACY_WIDTH: Record<string, number> = { candle: 20, sock2: 25, sock3: 28 };
-const LEGACY_CATEGORY: [RegExp, Category, string][] = [
-  [/^bell/, '종', '오너먼트'],
-  [/^gift/, '선물', '선물'],
-  [/^star/, '별', '별'],
-  [/^(snowman|santa|deer|duck)/, '친구들', '친구'],
-  [/^(cane|pepper)/, '간식', '사탕'],
-];
+export const ORNAMENTS: OrnamentType[] = ORNAMENT_LIST.map((o) => ({ ...o, src: pixelUrls[o.kind] }));
 
-function legacyOrnament(name: string, src: string): OrnamentType {
-  const match = LEGACY_CATEGORY.find(([re]) => re.test(name));
-  const width = LEGACY_WIDTH[name] ?? LEGACY_WIDTH[name.replace(/\d+$/, '')] ?? 32;
-  return {
-    kind: `v1-${name}`,
-    label: match ? `${match[2]} ${name.replace(/\D/g, '')}` : name,
-    category: match ? match[1] : '소품',
-    src,
-    width,
-  };
+// Kinds from earlier versions (test assets / v1 props) mapped onto the new set
+// so existing saved trees keep their decorations.
+const ALIASES: Record<string, string> = {
+  bauble: 'bauble-red', bell: 'bell-gold', star: 'star-topper', gift: 'gift-red',
+};
+const LEGACY_PREFIX: [RegExp, string][] = [
+  [/^v1-bell/, 'bell-gold'], [/^v1-gift/, 'gift-red'], [/^v1-star/, 'star-small'],
+  [/^v1-snowman/, 'snowman'], [/^v1-santa/, 'santa'], [/^v1-deer/, 'reindeer'],
+  [/^v1-duck/, 'duck'], [/^v1-cane/, 'cane'], [/^v1-pepper/, 'peppermint'],
+  [/^v1-candle/, 'candle'], [/^v1-sock/, 'stocking'], [/^v1-/, 'bauble-red'],
+];
+function resolveKind(kind: string): string {
+  return ALIASES[kind] ?? LEGACY_PREFIX.find(([re]) => re.test(kind))?.[1] ?? kind;
 }
 
-export const ORNAMENTS: OrnamentType[] = [
-  ...NEW_ORNAMENTS.map((o) => ({ ...o, src: pixelUrls[o.kind] })),
-  ...Object.entries(propUrls)
-    .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
-    .map(([name, src]) => legacyOrnament(name, src)),
-];
-
 const ORNAMENT_BY_KIND = new Map(ORNAMENTS.map((o) => [o.kind, o]));
-export const ornamentType = (kind: string) => ORNAMENT_BY_KIND.get(kind);
+export const ornamentType = (kind: string) =>
+  ORNAMENT_BY_KIND.get(kind) ?? ORNAMENT_BY_KIND.get(resolveKind(kind));

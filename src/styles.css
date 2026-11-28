@@ -335,10 +335,13 @@ input {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  grid-auto-rows: 62px;
+  /* integer tile sizes keep 48px sprites on whole pixels; 4 rows (4*57+3*8=252) fill the area exactly */
+  grid-template-columns: repeat(5, 65px);
+  grid-auto-rows: 57px;
   gap: 8px;
   overflow-y: auto;
+  overflow-x: hidden;
+  scroll-snap-type: y mandatory;
   padding-right: 2px;
 }
 .grid::-webkit-scrollbar {
@@ -349,6 +352,7 @@ input {
   border-radius: 3px;
 }
 .tile {
+  scroll-snap-align: start;
   display: grid;
   place-items: center;
   border-radius: 12px;
@@ -360,8 +364,8 @@ input {
   outline: 2px solid var(--gold);
 }
 .tile img {
-  max-width: 44px;
-  max-height: 44px;
+  width: 48px;
+  height: 48px;
   pointer-events: none;
 }
 .empty {
