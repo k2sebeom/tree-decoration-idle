@@ -2,7 +2,10 @@ appId: "com.moses97.TreeIdle"
 productName: "DesktopTreeDeco"
 extends: null
 
-buildVersion: "0.1.0"
+files:
+  - build/**
+  - electron/**
+  - package.json
 
 extraResources:
   - from: assets/trayicon.png

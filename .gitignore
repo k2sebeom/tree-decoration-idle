@@ -23,3 +23,8 @@ dist
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# local tooling
+.mcp.json
+.playwright-mcp/
+Galmuri-v2.40.4/
