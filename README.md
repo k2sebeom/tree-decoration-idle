@@ -79,6 +79,19 @@ npm run package    # 설치 파일 생성 (dist/)
 
 스택: Electron 45, React 19, Vite, TypeScript, electron-store
 
+## 릴리스
+
+`main` 에 push 하거나 PR 을 열면 GitHub Actions 가 Windows NSIS 설치 파일을 빌드해 Actions artifact 로 올립니다.
+
+정식 릴리스는 버전 태그로 만듭니다:
+
+```bash
+npm version patch          # 또는 minor / major — package.json 버전을 올리고 v* 태그 생성
+git push --follow-tags     # 태그 빌드가 GitHub Release 에 설치 파일 첨부
+```
+
+설치 파일은 코드서명되지 않아 첫 실행 시 SmartScreen 경고가 뜰 수 있습니다.
+
 ## 크레딧
 
 - 픽셀 아트: [PixelLab](https://pixellab.ai)으로 생성
